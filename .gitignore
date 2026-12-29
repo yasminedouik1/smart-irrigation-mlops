@@ -1,0 +1,20 @@
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+rapport.xml
+
+# Générés par MLflow (TP3)
+mlruns/
+mlflow.db
+
+# Modèle exporté : recréé par ci/entrainer_ci.py ou registry/exporter_modele.py (TP5, TP6)
+api/model/
+
+# Recréés par training/preparation.py
+data/train.csv
+data/test.csv
+
+# Secrets
+.env

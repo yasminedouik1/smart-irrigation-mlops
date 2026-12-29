@@ -1,0 +1,36 @@
+# Lancement, depuis la racine du dépôt :
+#   docker compose -f docker/docker-compose.yml up -d --build
+name: irriga
+
+services:
+  # Serveur MLflow : suivi des essais et registry
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.17.1
+    # --allowed-hosts : sans lui, MLflow refuse les appels de l'API (403)
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --allowed-hosts mlflow:5000,localhost:5000
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow-data:/mlflow
+
+  # API : charge le champion depuis le registry du service mlflow
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MODEL_URI: models:/irrigation-model@champion
+    depends_on:
+      - mlflow
+    # Relance l'API tant que le champion n'est pas encore enregistré
+    restart: on-failure
+
+volumes:
+  mlflow-data:

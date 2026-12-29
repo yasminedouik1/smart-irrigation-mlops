@@ -18,3 +18,4 @@ data/test.csv
 
 # Secrets
 .env
+.history/

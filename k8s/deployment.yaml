@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: irrigation-api
+  namespace: irrigation
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: irrigation-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0   # jamais moins de 2 Pods prêts : pas de coupure
+  template:
+    metadata:
+      labels:
+        app: irrigation-api
+    spec:
+      containers:
+        - name: api
+          image: irrigation-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: irrigation-config
+          readinessProbe:   # prêt à recevoir du trafic ?
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:    # encore en vie ? sinon redémarrer
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi

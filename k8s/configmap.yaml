@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: irrigation-config
+  namespace: irrigation
+data:
+  # Dossier du modèle dans l'image
+  MODEL_URI: "api/model"
